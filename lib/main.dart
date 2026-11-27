@@ -7,6 +7,8 @@ import 'core/store.dart';
 import 'core/auth.dart';
 import 'core/notify.dart';
 import 'core/strings.dart';
+import 'dart:async';
+import 'core/reminders.dart';
 import 'core/theme.dart';
 import 'ui/splash.dart';
 
@@ -17,6 +19,8 @@ Future<void> main() async {
   S.lang = store.language;
   final auth = await Auth.create();
   await Notify.init();
+  await Reminders.scheduleWeeklyDigest(store);
+  unawaited(Reminders.check(store));
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   runApp(ChangeNotifierProvider.value(
     value: store,

@@ -28,4 +28,16 @@ class Notify {
     );
     await _plugin.show(id, title, body, details);
   }
+
+  /// Inexact repeating local notification (OS alarm, no network, free).
+  static Future<void> periodic(int id, String title, String body) async {
+    if (!_ready) return;
+    const details = NotificationDetails(
+      android: AndroidNotificationDetails('wattwise', 'WATTWISE',
+          importance: Importance.defaultImportance),
+    );
+    await _plugin.periodicallyShow(id, title, body, RepeatInterval.weekly,
+        details,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle);
+  }
 }

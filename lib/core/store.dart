@@ -40,6 +40,13 @@ class Store extends ChangeNotifier {
   set emissionFactor(double v) { _meta.put('emissionFactor', v); notifyListeners(); }
   bool notifOn(String k) => _meta.get('notif_$k', defaultValue: true);
   setNotif(String k, bool v) { _meta.put('notif_$k', v); notifyListeners(); }
+  Map<String, String> get remindersFired =>
+      Map<String, String>.from((_meta.get('reminders_fired', defaultValue: <dynamic>[]) as Map)
+          .map((k, v) => MapEntry(k.toString(), v.toString())));
+  Future<void> markReminderFired(String k, String token) async {
+    final m = remindersFired..[k] = token;
+    await _meta.put('reminders_fired', m);
+  }
 
   List<TariffTier> get tiers => (_meta.get('tiers', defaultValue: <dynamic>[]) as List)
       .map((e) => TariffTier.fromMap(Map<String, dynamic>.from(e as Map)))

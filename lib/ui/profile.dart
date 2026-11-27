@@ -160,7 +160,7 @@ class _ProfilePageState extends State<ProfilePage> {
         // notifications
         Card(child: Column(children: [
           ListTile(title: Text(S.t('notifs'), style: const TextStyle(fontWeight: FontWeight.w700))),
-          for (final k in ['bill', 'missing', 'unusual', 'budget'])
+          for (final k in ['bill', 'missing', 'unusual', 'budget', 'weekly'])
             SwitchListTile(
               title: Text(S.t('notif_$k')),
               value: store.notifOn(k),

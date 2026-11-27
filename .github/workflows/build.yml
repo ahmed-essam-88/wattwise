@@ -1,0 +1,43 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: flutter test
+      - name: Build release APK
+        env:
+          FB_API_KEY: ${{ secrets.FB_API_KEY }}
+          FB_APP_ID: ${{ secrets.FB_APP_ID }}
+          FB_PROJECT_ID: ${{ secrets.FB_PROJECT_ID }}
+          FB_SENDER_ID: ${{ secrets.FB_SENDER_ID }}
+        run: |
+          flutter build apk --release --build-number ${{ github.run_number }} \
+            --dart-define=FB_API_KEY="$FB_API_KEY" \
+            --dart-define=FB_APP_ID="$FB_APP_ID" \
+            --dart-define=FB_PROJECT_ID="$FB_PROJECT_ID" \
+            --dart-define=FB_SENDER_ID="$FB_SENDER_ID"
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0.0-build${{ github.run_number }}"
+          cp build/app/outputs/flutter-apk/app-release.apk wattwise.apk
+          gh release create "$TAG" wattwise.apk --title "WATTWISE $TAG" \
+            --notes "WATTWISE release APK (Android). Values are labeled: measured, estimate, or prediction. The app calculates from data you enter; it is not a live meter. See README for the honest working/limited/not-done list."

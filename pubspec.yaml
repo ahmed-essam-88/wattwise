@@ -22,10 +22,10 @@ dependencies:
   shared_preferences: ^2.3.0
   intl: any
   url_launcher: ^6.3.0
-  image_picker: ^1.1.2
-  file_picker: ^8.1.2
-  google_mlkit_text_recognition: ^0.14.0
-  flutter_local_notifications: ^17.2.3
+  image_picker: ^1.2.4
+  file_picker: ^13.4.1
+  google_mlkit_text_recognition: ^1.0.3
+  flutter_local_notifications: ^23.0.4
   permission_handler: ^11.3.1
 
 dev_dependencies:

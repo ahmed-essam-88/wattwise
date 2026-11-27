@@ -10,7 +10,7 @@ class Notify {
   static Future<void> init() async {
     const android = AndroidInitializationSettings('@mipmap/ic_launcher');
     try {
-      await _plugin.initialize(const InitializationSettings(android: android));
+      await _plugin.initialize(settings: const InitializationSettings(android: android));
       await _plugin
           .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
           ?.requestNotificationsPermission();
@@ -26,7 +26,7 @@ class Notify {
       android: AndroidNotificationDetails('wattwise', 'WATTWISE',
           importance: Importance.defaultImportance),
     );
-    await _plugin.show(id, title, body, details);
+    await _plugin.show(id: id, title: title, body: body, notificationDetails: details);
   }
 
   /// Inexact repeating local notification (OS alarm, no network, free).
@@ -36,8 +36,10 @@ class Notify {
       android: AndroidNotificationDetails('wattwise', 'WATTWISE',
           importance: Importance.defaultImportance),
     );
-    await _plugin.periodicallyShow(id, title, body, RepeatInterval.weekly,
-        details,
+    await _plugin.periodicallyShow(
+        id: id, title: title, body: body,
+        repeatInterval: RepeatInterval.weekly,
+        notificationDetails: details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle);
   }
 }

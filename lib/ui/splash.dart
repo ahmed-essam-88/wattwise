@@ -108,9 +108,10 @@ class _OnboardingPageState extends State<OnboardingPage> {
           Expanded(
             child: PageView.builder(
               controller: _pc,
-              itemCount: slides.length,
+              itemCount: slides.length + 1,
               onPageChanged: (i) => setState(() => _page = i),
               itemBuilder: (_, i) {
+                if (i == slides.length) return _SetupSlide(store: store);
                 final s = slides[i];
                 return Padding(
                   padding: const EdgeInsets.all(32),
@@ -135,7 +136,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
             ),
           ),
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            for (var i = 0; i < slides.length; i++)
+            for (var i = 0; i < slides.length + 1; i++)
               AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
                 margin: const EdgeInsets.all(4),
@@ -152,7 +153,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () {
-                  if (_page < slides.length - 1) {
+                  if (_page < slides.length) {
                     _pc.nextPage(duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
                   } else {
                     store.onboarded = true;
@@ -160,12 +161,90 @@ class _OnboardingPageState extends State<OnboardingPage> {
                         builder: (_) => AuthPage(auth: widget.auth)));
                   }
                 },
-                child: Text(_page < slides.length - 1 ? S.t('next') : S.t('start')),
+                child: Text(_page < slides.length ? S.t('next') : S.t('start')),
               ),
             ),
           ),
         ]),
       ),
+    );
+  }
+}
+
+/// Final onboarding page: household size, currency, and optional flat
+/// tariff. All editable later in Profile; nothing is assumed silently:
+/// leaving the tariff empty keeps costs at zero with an explanation,
+/// never an invented price.
+class _SetupSlide extends StatelessWidget {
+  final Store store;
+  const _SetupSlide({required this.store});
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(28),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const SizedBox(height: 12),
+        Center(
+          child: Container(
+            padding: const EdgeInsets.all(22),
+            decoration: BoxDecoration(shape: BoxShape.circle, gradient: WColors.boltGradient),
+            child: const Icon(Icons.tune, size: 56, color: WColors.navy),
+          ),
+        ),
+        const SizedBox(height: 24),
+        Center(
+          child: Text(S.t('setup_title'), textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+        ),
+        const SizedBox(height: 8),
+        Center(
+          child: Text(S.t('setup_sub'), textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 14, color: WColors.gray, height: 1.5)),
+        ),
+        const SizedBox(height: 24),
+        TextFormField(
+          initialValue: '${store.householdSize}',
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(
+            labelText: S.t('household'),
+            prefixIcon: const Icon(Icons.people_outline),
+          ),
+          onChanged: (v) {
+            final d = int.tryParse(v);
+            if (d != null && d > 0 && d < 100) store.householdSize = d;
+          },
+        ),
+        const SizedBox(height: 14),
+        TextFormField(
+          initialValue: store.currency,
+          textCapitalization: TextCapitalization.characters,
+          decoration: InputDecoration(
+            labelText: S.t('currency'),
+            prefixIcon: const Icon(Icons.payments_outlined),
+          ),
+          onChanged: (v) {
+            if (v.trim().isNotEmpty) store.currency = v.trim().toUpperCase();
+          },
+        ),
+        const SizedBox(height: 14),
+        TextFormField(
+          initialValue: store.flatTariff > 0 ? '${store.flatTariff}' : '',
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(
+            labelText: S.t('tariff_flat'),
+            hintText: S.t('setup_tariff_hint'),
+            prefixIcon: const Icon(Icons.bolt_outlined),
+          ),
+          onChanged: (v) {
+            final d = double.tryParse(v);
+            store.flatTariff = (d != null && d >= 0) ? d : 0.0;
+          },
+        ),
+        const SizedBox(height: 10),
+        Text(S.t('setup_tariff_note'),
+            style: const TextStyle(fontSize: 12, color: WColors.gray, height: 1.4)),
+      ]),
     );
   }
 }

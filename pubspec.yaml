@@ -47,3 +47,10 @@ flutter:
           weight: 700
         - asset: assets/fonts/Tajawal-ExtraBold.ttf
           weight: 800
+
+# image 4.11.0+ calls ZLibDecoder.decodeLazy, which archive <4.1.0 does not
+# have; pdf 3.12.0 caps archive at <4.1.0 (widening it needs pdf 3.13+,
+# which needs a newer Dart SDK than our Flutter pins). Pin the last
+# compatible image so release builds compile.
+dependency_overrides:
+  image: 4.10.2

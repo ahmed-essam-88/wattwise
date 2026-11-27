@@ -7,6 +7,7 @@ import '../core/theme.dart';
 import '../core/calc.dart';
 import '../core/models.dart';
 import '../core/insights.dart';
+import '../core/reminders.dart';
 import 'app.dart';
 
 class HomePage extends StatelessWidget {
@@ -159,6 +160,92 @@ class HomePage extends StatelessWidget {
               ]),
             )),
           ],
+          // Upcoming reminders (from the same rules as notifications; preview only)
+          Builder(builder: (_) {
+            final due = Reminders.preview(store);
+            if (due.isEmpty) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Card(child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(S.t('dash_reminders'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 6),
+                  for (final k in due.keys)
+                    ListTile(
+                      dense: true,
+                      leading: const Icon(Icons.notification_important_outlined,
+                          size: 20, color: WColors.warn),
+                      title: Text(S.t('notif_$k'), style: const TextStyle(fontSize: 14)),
+                      subtitle: Text(Reminders.bodyFor(k),
+                          style: const TextStyle(fontSize: 12, height: 1.35)),
+                    ),
+                ]),
+              )),
+            );
+          }),
+          // Saving opportunities (quantified, from the recommendations engine)
+          Builder(builder: (_) {
+            final recs = Insights.recommendations(
+              appliances: appliances, flat: store.flatTariff,
+              useTiers: store.useTiers, tiers: store.tiers, t: S.t, ar: ar,
+            ).take(2).toList();
+            if (recs.isEmpty) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Card(child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Text(S.t('dash_tips'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                    const Spacer(),
+                    SourceChip(S.t('src_estimate'), WColors.cyan),
+                  ]),
+                  const SizedBox(height: 6),
+                  for (final r in recs)
+                    ListTile(
+                      dense: true,
+                      leading: const Icon(Icons.eco_outlined, size: 20, color: WColors.energyGreen),
+                      title: Text(r['title'] as String, style: const TextStyle(fontSize: 14)),
+                      subtitle: Text(r['how'] as String,
+                          style: const TextStyle(fontSize: 12, height: 1.35)),
+                    ),
+                ]),
+              )),
+            );
+          }),
+          // Recent activity (latest readings and bills, newest first)
+          Builder(builder: (_) {
+            final events = <(DateTime, String, IconData)>[
+              for (final r in store.readings) (r.date, S.t('readings'), Icons.electric_meter),
+              for (final b in store.bills) (b.periodEnd, S.t('bills'), Icons.receipt_long),
+            ]..sort((a, b) => b.$1.compareTo(a.$1));
+            if (events.isEmpty) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Card(child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Text(S.t('dash_recent'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                    const Spacer(),
+                    SourceChip(S.t('src_bill'), WColors.energyGreen),
+                  ]),
+                  const SizedBox(height: 6),
+                  for (final e in events.take(4))
+                    ListTile(
+                      dense: true,
+                      leading: Icon(e.$3, size: 20, color: WColors.gray),
+                      title: Text(e.$2, style: const TextStyle(fontSize: 14)),
+                      trailing: Text(
+                        '${e.$1.day.toString().padLeft(2, '0')}/${e.$1.month.toString().padLeft(2, '0')}/${e.$1.year}',
+                        style: const TextStyle(fontSize: 12, color: WColors.gray),
+                      ),
+                    ),
+                ]),
+              )),
+            );
+          }),
           const SizedBox(height: 10),
           Card(child: ListTile(
             leading: const Icon(Icons.verified_user_outlined, color: WColors.energyGreen),

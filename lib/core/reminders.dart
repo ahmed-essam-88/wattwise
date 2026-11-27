@@ -66,7 +66,9 @@ Map<String, String> dueReminders({
 class Reminders {
   Reminders._();
 
-  static Future<void> check(Store store) async {
+  /// Shared inputs for both firing and dashboard preview.
+  static ({DateTime? lastReading, DateTime? lastBillEnd, double? projected, double? avgPrev})
+      _inputs(Store store) {
     final readings = store.readings;
     final bills = store.bills;
     final lastReading = readings.isEmpty
@@ -86,6 +88,37 @@ class Reminders {
       // Schedule-based estimate, labeled as such in the body.
       projected = Calc.householdKwhPerMonth(store.appliances);
     }
+    return (lastReading: lastReading, lastBillEnd: lastBillEnd,
+        projected: projected, avgPrev: avgPrev);
+  }
+
+  /// What would be due now, ignoring fire history. For the dashboard's
+  /// "Reminders" section; never fires a notification.
+  static Map<String, String> preview(Store store) {
+    final i = _inputs(store);
+    final enabled = {
+      for (final k in ['bill', 'missing', 'unusual', 'budget'])
+        if (store.notifOn(k)) k,
+    };
+    return dueReminders(
+      now: DateTime.now(),
+      lastReading: i.lastReading,
+      lastBillEnd: i.lastBillEnd,
+      projectedMonthKwh: i.projected,
+      avgPrevMonthsKwh: i.avgPrev,
+      budgetKwh: store.goal('budget')?.value,
+      enabled: enabled,
+    );
+  }
+
+  static String bodyFor(String key) => _body(key);
+
+  static Future<void> check(Store store) async {
+    final i = _inputs(store);
+    final lastReading = i.lastReading;
+    final lastBillEnd = i.lastBillEnd;
+    final projected = i.projected;
+    final avgPrev = i.avgPrev;
 
     final enabled = {
       for (final k in ['bill', 'missing', 'unusual', 'budget'])

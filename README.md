@@ -36,6 +36,10 @@ Flutter (Android), free-only, works fully on-device.
   reduce one device — rewards for completed activities only.
 - **Reports**: PDF (English, see limits) and CSV export, weekly / monthly /
   quarterly / annual.
+- **Reminders**: bill period ending, missing meter readings (5+ days),
+  unusual consumption (projection vs your measured bill history only),
+  over-budget projection, and a weekly summary digest. Each is toggleable,
+  deduped per day/period/month, and keeps the measured/estimate labels.
 - **Profile**: Arabic RTL + English, dark/light, household, currency, tariff
   (flat or tiers), emission factor, notification preferences, data export,
   account deletion.
@@ -63,12 +67,22 @@ Simulation. The app never mixes them and never pretends to be a live meter.
   free tier, and the app needs nothing from it.
 - **AI claims**: the "AI" here is transparent statistics and rules on your
   own data. No cloud model, no invented accuracy figures.
-- The APK is built by CI and has **not been tested on a physical phone yet**.
+- **Reminders fire when the app is opened** (the weekly digest fires on
+  schedule via the OS inexact alarm). Exact-time alarms were avoided on
+  purpose.
+- **One household per install**: multiple household profiles on one device
+  are not supported.
+- The APK will be built only when the app is declared finished (owner's
+  instruction) and has **not been tested on a physical phone yet**.
 
 ## Build
 
-CI builds the release APK on every push to `main` and attaches it to a
-release: analyze, 23 unit tests, then `flutter build apk --release`.
+Per the owner's instruction, **no APK is built or released until the app is
+completely finished**. Every push to `main` runs CI only: `flutter analyze`
+plus 41 unit tests (`build.yml`). The release APK is built by a separate
+manual workflow (`release.yml`, workflow_dispatch) that publishes it to
+GitHub Releases with the delivery link — run once, when the owner says the
+app is done.
 Firebase config is injected via GitHub Actions secrets as `--dart-define`s;
 no keys live in the repo. Without them the app builds and runs in local
 guest mode.

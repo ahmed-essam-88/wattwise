@@ -1,6 +1,6 @@
 # Testing
 
-- `flutter test` runs 23 unit tests: the calculation engine (spec example
+- `flutter test` runs 41 unit tests: the calculation engine (spec example
   1000W x 3h = 3 kWh included), tariff math, forecast and anomaly logic, and
   the advisor (it must cite real data and never invent tariffs).
 - `flutter analyze` is clean apart from deprecation infos.

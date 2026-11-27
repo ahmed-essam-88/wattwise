@@ -91,6 +91,14 @@ class HomePage extends StatelessWidget {
                 SizedBox(
                   height: 150,
                   child: BarChart(BarChartData(
+                    barTouchData: BarTouchData(
+                      touchTooltipData: BarTouchTooltipData(
+                        getTooltipItem: (group, gi, rod, ri) => BarTooltipItem(
+                          '${rod.toY.toStringAsFixed(0)} ${S.t('kwh')}',
+                          const TextStyle(color: Colors.white, fontSize: 12),
+                        ),
+                      ),
+                    ),
                     gridData: const FlGridData(show: false),
                     borderData: FlBorderData(show: false),
                     titlesData: FlTitlesData(

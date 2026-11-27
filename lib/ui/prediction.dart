@@ -58,6 +58,17 @@ class PredictionPage extends StatelessWidget {
               SizedBox(
                 height: 170,
                 child: LineChart(LineChartData(
+                  lineTouchData: LineTouchData(
+                    touchTooltipData: LineTouchTooltipData(
+                      getTooltipItems: (spots) => [
+                        for (final sp in spots)
+                          LineTooltipItem(
+                            '${sp.y.toStringAsFixed(0)} ${S.t('kwh')}',
+                            const TextStyle(color: Colors.white, fontSize: 12),
+                          ),
+                      ],
+                    ),
+                  ),
                   gridData: const FlGridData(show: false),
                   borderData: FlBorderData(show: false),
                   titlesData: FlTitlesData(

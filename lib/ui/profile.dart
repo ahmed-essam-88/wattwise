@@ -219,6 +219,8 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
         ])),
         const SizedBox(height: 10),
+        const SizedBox(height: 6),
+        const Center(child: Text('Developer · المطوّر: احمد عصام محمد توفيق حسن', style: TextStyle(fontSize: 12, color: WColors.gray))),
         Center(child: Text('${S.t('about')} • ${S.t('version')} 1.0.0',
             style: const TextStyle(fontSize: 11, color: WColors.gray))),
       ]),
